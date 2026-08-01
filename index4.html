@@ -1,0 +1,208 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>6-01_menu</title>
+    <link href="style.css" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css?family=M+PLUS+1p:400,500"
+      rel="stylesheet"
+    />
+    <link href="../_common/css/style.css" rel="stylesheet" />
+    <style>
+      .submenu h3 {
+        margin: 0 0 1em 0;
+        font-size: 16px;
+        cursor: pointer;
+        color: #5e78c1;
+      }
+
+      .submenu h3:hover {
+        color: #b04188;
+        text-decoration: underline;
+      }
+
+      .submenu ul {
+        margin: 0 0 1em 0;
+        list-style-type: none;
+        font-size: 14px;
+      }
+
+      .hidden {
+        display: none;
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <div class="container">
+        <h1>開閉するナビゲーションメニュー</h1>
+        <h2>jQueryの基本を押さえよう</h2>
+      </div>
+      <!-- /.container -->
+    </header>
+    <main>
+      <div class="container">
+        <section>
+          <!-- html-------------------------------------------------- -->
+
+          <p>TODOリスト</p>
+          <input id="input" type="text" />
+          <button id="btn">追加</button>
+          <ul id="list"></ul>
+          <p id="count">全部で０件のリストがあります</p>
+          <p id="comp">完了０件</p>
+          <button id="allclear">全削除</button>
+
+          <!-- html-------------------------------------------------- -->
+        </section>
+      </div>
+      <!-- /.container -->
+    </main>
+    <footer>
+      <div class="container">
+        <p>JavaScript Samples</p>
+      </div>
+      <!-- /.container -->
+    </footer>
+    <script src="../_common/scripts/jquery-3.4.1.min.js"></script>
+    <script>
+      //JavaScript------------------------------------------------------------
+
+      //要素取得
+      const input = document.getElementById("input");
+      const btn = document.getElementById("btn");
+      const count = document.getElementById("count");
+      const allclear = document.getElementById("allclear");
+      const ul = document.getElementById("list");
+      const comp = document.getElementById("comp");
+
+      let todos = [];
+      let compCount = 0;
+
+      //localstorageに保存-------------------------------------------------
+      const save = function () {
+        localStorage.setItem("todos", JSON.stringify(todos));
+      };
+
+      //updateCount------------------------------------------------------
+      const updateCount = function () {
+        count.textContent = `全部で${todos.length}件のリストがあります`;
+      };
+
+      //完了タスク件数--------------------------------------------------------
+      const updateComp = function () {
+        comp.textContent = `完了${compCount}件`;
+      };
+
+      //addTodo　表示に関する処理 ----------------------------------------------
+      const addTodo = function (value) {
+        //liタグ
+        const li = document.createElement("li");
+
+        //span作って文字入れる
+        const inputText = document.createElement("span");
+        inputText.textContent = value.text;
+
+        //☑、削除、編集　作る
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        const clear = document.createElement("button");
+        clear.textContent = "削除";
+        const edit = document.createElement("button");
+        edit.textContent = "編集";
+
+        //liに入れる　→ulに入れる
+        li.appendChild(checkbox);
+        li.appendChild(inputText);
+        li.appendChild(clear);
+        li.appendChild(edit);
+        ul.appendChild(li);
+
+        //　　チェックボックスが押された時の処理
+        checkbox.onclick = function () {
+          value.checked=checkbox.checked
+          if(value.checked===true){
+            inputText.style.textDecoration="line-through";
+          }
+          save();
+          if (checkbox.checked === true) {
+            inputText.style.textDecoration = "line-through";
+            compCount++;
+            updateComp();
+          } else {
+            inputText.style.textDecoration = "none";
+            compCount--;
+            updateComp();
+          }
+        };
+
+        //　　削除ボタンが押された時の処理
+        clear.onclick = function () {
+          ul.removeChild(li);
+          const index = todos.indexOf(value.text);
+          todos.splice(index, 1);
+          save();
+          updateCount();
+        };
+
+        //　　編集ボタンが押された時の処理
+        edit.onclick = function () {
+          const editInput = document.createElement("input");
+          editInput.value = inputText.textContent;
+          li.replaceChild(editInput, inputText);
+        };
+      };
+
+      //ページが更新された時----------------------------
+      const savedTodos = JSON.parse(localStorage.getItem("todos"));
+      if (savedTodos !== null) {
+        savedTodos.forEach(function (item) {
+          addTodo(item);
+          todos.push(item);
+        });
+        updateCount();
+      }
+
+      //追加ボタンが押された時--------------------
+      btn.onclick = function () {
+        const todoText = input.value.trim();
+
+        //もし空白じゃなかったら実行
+        if (todoText !== "") {
+          const todo = {
+            text: todoText,
+            checked: false,
+          };
+          todos.push(todo);
+          addTodo(todo);
+
+          save();
+          updateCount();
+        }
+
+        //inputを空に
+        input.value = "";
+      };
+
+      //【OK】全削除が押された時------------------------
+      allclear.onclick = function () {
+        ul.innerHTML = "";
+        todos = [];
+        localStorage.setItem("todos", JSON.stringify(todos));
+        updateCount();
+      };
+
+      //【OK】エンターが押された時の処理-----------------
+      input.onkeydown = function (event) {
+        if (event.key === "Enter") {
+          btn.onclick();
+        }
+      };
+      //
+    </script>
+    <script src="script.js"></script>
+  </body>
+</html>
